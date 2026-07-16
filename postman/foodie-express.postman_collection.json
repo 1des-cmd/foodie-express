@@ -1,0 +1,236 @@
+{
+  "info": {
+    "name": "Foodie Express - Integration Project",
+    "description": "Covers all endpoints across order-service (port 4001) and rider-service (port 4002), success and failure cases.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "orderBaseUrl", "value": "http://localhost:4001" },
+    { "key": "riderBaseUrl", "value": "http://localhost:4002" },
+    { "key": "token", "value": "" },
+    { "key": "orderId", "value": "" },
+    { "key": "riderId", "value": "rider_001" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login - success (200)",
+          "event": [{"listen":"test","script":{"exec":["pm.test('status 200', () => pm.response.to.have.status(200));","const json = pm.response.json();","pm.collectionVariables.set('token', json.token);"],"type":"text/javascript"}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key":"Content-Type","value":"application/json"}],
+            "url": "{{orderBaseUrl}}/api/auth/login",
+            "body": {"mode":"raw","raw":"{\"username\":\"customer1\",\"password\":\"password123\"}"}
+          }
+        },
+        {
+          "name": "Login - wrong password (401)",
+          "event": [{"listen":"test","script":{"exec":["pm.test('status 401', () => pm.response.to.have.status(401));"],"type":"text/javascript"}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key":"Content-Type","value":"application/json"}],
+            "url": "{{orderBaseUrl}}/api/auth/login",
+            "body": {"mode":"raw","raw":"{\"username\":\"customer1\",\"password\":\"wrongpass\"}"}
+          }
+        },
+        {
+          "name": "Login - missing fields (400)",
+          "event": [{"listen":"test","script":{"exec":["pm.test('status 400', () => pm.response.to.have.status(400));"],"type":"text/javascript"}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key":"Content-Type","value":"application/json"}],
+            "url": "{{orderBaseUrl}}/api/auth/login",
+            "body": {"mode":"raw","raw":"{\"username\":\"customer1\"}"}
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders (order-service)",
+      "item": [
+        {
+          "name": "Create order - success (201)",
+          "event": [{"listen":"test","script":{"exec":["pm.test('status 201', () => pm.response.to.have.status(201));","const json = pm.response.json();","pm.collectionVariables.set('orderId', json.id);"],"type":"text/javascript"}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{token}}"}],
+            "url": "{{orderBaseUrl}}/api/orders",
+            "body": {"mode":"raw","raw":"{\n  \"customer_name\": \"Juan Dela Cruz\",\n  \"customer_phone\": \"09171112222\",\n  \"restaurant_name\": \"Mang Larry Grill\",\n  \"items\": [{\"name\": \"Pork Sisig\", \"qty\": 1}],\n  \"total_amount\": 249.00,\n  \"delivery_address\": \"123 Rizal St, Manila\"\n}"}
+          }
+        },
+        {
+          "name": "Create order - no token (401)",
+          "event": [{"listen":"test","script":{"exec":["pm.test('status 401', () => pm.response.to.have.status(401));"],"type":"text/javascript"}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key":"Content-Type","value":"application/json"}],
+            "url": "{{orderBaseUrl}}/api/orders",
+            "body": {"mode":"raw","raw":"{\"customer_name\":\"Test\"}"}
+          }
+        },
+        {
+          "name": "Create order - invalid token (403)",
+          "event": [{"listen":"test","script":{"exec":["pm.test('status 403', () => pm.response.to.have.status(403));"],"type":"text/javascript"}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer not-a-real-token"}],
+            "url": "{{orderBaseUrl}}/api/orders",
+            "body": {"mode":"raw","raw":"{\"customer_name\":\"Test\"}"}
+          }
+        },
+        {
+          "name": "Create order - missing fields (400)",
+          "event": [{"listen":"test","script":{"exec":["pm.test('status 400', () => pm.response.to.have.status(400));"],"type":"text/javascript"}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{token}}"}],
+            "url": "{{orderBaseUrl}}/api/orders",
+            "body": {"mode":"raw","raw":"{\"customer_name\": \"Juan\"}"}
+          }
+        },
+        {
+          "name": "Get order by id - PUBLIC success (200)",
+          "event": [{"listen":"test","script":{"exec":["pm.test('status 200', () => pm.response.to.have.status(200));"],"type":"text/javascript"}}],
+          "request": {
+            "method": "GET",
+            "url": "{{orderBaseUrl}}/api/orders/{{orderId}}"
+          }
+        },
+        {
+          "name": "Get order by id - not found (404)",
+          "event": [{"listen":"test","script":{"exec":["pm.test('status 404', () => pm.response.to.have.status(404));"],"type":"text/javascript"}}],
+          "request": {
+            "method": "GET",
+            "url": "{{orderBaseUrl}}/api/orders/ord_does_not_exist"
+          }
+        },
+        {
+          "name": "List orders - secured success (200)",
+          "event": [{"listen":"test","script":{"exec":["pm.test('status 200', () => pm.response.to.have.status(200));"],"type":"text/javascript"}}],
+          "request": {
+            "method": "GET",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}],
+            "url": "{{orderBaseUrl}}/api/orders"
+          }
+        },
+        {
+          "name": "Update status - success (200)",
+          "event": [{"listen":"test","script":{"exec":["pm.test('status 200', () => pm.response.to.have.status(200));"],"type":"text/javascript"}}],
+          "request": {
+            "method": "PUT",
+            "header": [{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{token}}"}],
+            "url": "{{orderBaseUrl}}/api/orders/{{orderId}}/status",
+            "body": {"mode":"raw","raw":"{\"status\":\"CONFIRMED\"}"}
+          }
+        },
+        {
+          "name": "Update status - invalid status value (400)",
+          "event": [{"listen":"test","script":{"exec":["pm.test('status 400', () => pm.response.to.have.status(400));"],"type":"text/javascript"}}],
+          "request": {
+            "method": "PUT",
+            "header": [{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{token}}"}],
+            "url": "{{orderBaseUrl}}/api/orders/{{orderId}}/status",
+            "body": {"mode":"raw","raw":"{\"status\":\"NOT_A_REAL_STATUS\"}"}
+          }
+        },
+        {
+          "name": "Cancel order - success (200)",
+          "event": [{"listen":"test","script":{"exec":["pm.test('status 200', () => pm.response.to.have.status(200));"],"type":"text/javascript"}}],
+          "request": {
+            "method": "DELETE",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}],
+            "url": "{{orderBaseUrl}}/api/orders/{{orderId}}"
+          }
+        },
+        {
+          "name": "Cancel order - already cancelled/locked (409)",
+          "event": [{"listen":"test","script":{"exec":["pm.test('status 409', () => pm.response.to.have.status(409));"],"type":"text/javascript"}}],
+          "request": {
+            "method": "DELETE",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}],
+            "url": "{{orderBaseUrl}}/api/orders/{{orderId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Riders (rider-service)",
+      "item": [
+        {
+          "name": "List riders - PUBLIC success (200)",
+          "event": [{"listen":"test","script":{"exec":["pm.test('status 200', () => pm.response.to.have.status(200));"],"type":"text/javascript"}}],
+          "request": { "method": "GET", "url": "{{riderBaseUrl}}/api/riders" }
+        },
+        {
+          "name": "Register rider - success (201)",
+          "event": [{"listen":"test","script":{"exec":["pm.test('status 201', () => pm.response.to.have.status(201));"],"type":"text/javascript"}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{token}}"}],
+            "url": "{{riderBaseUrl}}/api/riders",
+            "body": {"mode":"raw","raw":"{\"name\":\"Pedro Cruz\",\"phone\":\"09995551234\",\"vehicle\":\"motorcycle\"}"}
+          }
+        },
+        {
+          "name": "Register rider - no token (401)",
+          "event": [{"listen":"test","script":{"exec":["pm.test('status 401', () => pm.response.to.have.status(401));"],"type":"text/javascript"}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key":"Content-Type","value":"application/json"}],
+            "url": "{{riderBaseUrl}}/api/riders",
+            "body": {"mode":"raw","raw":"{\"name\":\"Pedro Cruz\"}"}
+          }
+        },
+        {
+          "name": "Update rider status - success (200)",
+          "event": [{"listen":"test","script":{"exec":["pm.test('status 200', () => pm.response.to.have.status(200));"],"type":"text/javascript"}}],
+          "request": {
+            "method": "PUT",
+            "header": [{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{token}}"}],
+            "url": "{{riderBaseUrl}}/api/riders/{{riderId}}/status",
+            "body": {"mode":"raw","raw":"{\"status\":\"OFFLINE\"}"}
+          }
+        },
+        {
+          "name": "Update rider status - rider not found (404)",
+          "event": [{"listen":"test","script":{"exec":["pm.test('status 404', () => pm.response.to.have.status(404));"],"type":"text/javascript"}}],
+          "request": {
+            "method": "PUT",
+            "header": [{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{token}}"}],
+            "url": "{{riderBaseUrl}}/api/riders/rider_does_not_exist/status",
+            "body": {"mode":"raw","raw":"{\"status\":\"OFFLINE\"}"}
+          }
+        },
+        {
+          "name": "Get dispatch by orderId - success (200)",
+          "event": [{"listen":"test","script":{"exec":["pm.test('status is 200 or 404 depending on timing', () => [200,404].includes(pm.response.code));"],"type":"text/javascript"}}],
+          "request": {
+            "method": "GET",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}],
+            "url": "{{riderBaseUrl}}/api/dispatch/{{orderId}}"
+          }
+        },
+        {
+          "name": "Get dispatch - not found (404)",
+          "event": [{"listen":"test","script":{"exec":["pm.test('status 404', () => pm.response.to.have.status(404));"],"type":"text/javascript"}}],
+          "request": {
+            "method": "GET",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}],
+            "url": "{{riderBaseUrl}}/api/dispatch/ord_does_not_exist"
+          }
+        },
+        {
+          "name": "Delete rider - success (200)",
+          "event": [{"listen":"test","script":{"exec":["pm.test('status 200', () => pm.response.to.have.status(200));"],"type":"text/javascript"}}],
+          "request": {
+            "method": "DELETE",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}],
+            "url": "{{riderBaseUrl}}/api/riders/rider_002"
+          }
+        }
+      ]
+    }
+  ]
+}

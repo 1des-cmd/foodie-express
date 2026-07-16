@@ -1,0 +1,62 @@
+<svg viewBox="0 0 1000 620" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif">
+  <rect width="1000" height="620" fill="#ffffff"/>
+  <text x="500" y="30" text-anchor="middle" font-size="20" font-weight="bold" fill="#1a1a1a">Architecture + Message-Flow Diagram (Patterns Labeled)</text>
+
+  <!-- Step numbers with flow -->
+  <rect x="40" y="70" width="180" height="55" rx="8" fill="#e8f0fe" stroke="#3b5bdb" stroke-width="2"/>
+  <text x="130" y="93" text-anchor="middle" font-size="12" font-weight="bold">① Customer</text>
+  <text x="130" y="109" text-anchor="middle" font-size="11">POST /api/orders (JWT)</text>
+
+  <rect x="280" y="70" width="200" height="55" rx="8" fill="#e6fcf5" stroke="#0ca678" stroke-width="2"/>
+  <text x="380" y="93" text-anchor="middle" font-size="12" font-weight="bold">② Order Service</text>
+  <text x="380" y="109" text-anchor="middle" font-size="11">saves order (SQLite)</text>
+
+  <rect x="540" y="70" width="200" height="55" rx="8" fill="#f3f0ff" stroke="#7048e8" stroke-width="2"/>
+  <text x="640" y="93" text-anchor="middle" font-size="12" font-weight="bold">③ Publish event</text>
+  <text x="640" y="109" text-anchor="middle" font-size="11">order.placed → exchange</text>
+
+  <line x1="220" y1="97" x2="280" y2="97" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="480" y1="97" x2="540" y2="97" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- Pattern box: Publish-Subscribe -->
+  <rect x="60" y="180" width="880" height="220" rx="10" fill="#fdf4ff" stroke="#ae3ec9" stroke-width="2" stroke-dasharray="6,3"/>
+  <text x="500" y="205" text-anchor="middle" font-size="14" font-weight="bold" fill="#ae3ec9">PATTERN 1: Publish-Subscribe (via RabbitMQ topic exchange "food_delivery")</text>
+  <text x="500" y="222" text-anchor="middle" font-size="11" fill="#862e9c">One event, two independent subscriber queues — publisher never knows who's listening.</text>
+
+  <rect x="120" y="250" width="260" height="120" rx="8" fill="#fff9db" stroke="#f08c00" stroke-width="2"/>
+  <text x="250" y="275" text-anchor="middle" font-size="12" font-weight="bold">④a Rider Dispatch Service</text>
+  <text x="250" y="293" text-anchor="middle" font-size="11">Queue: rider_service.order_events</text>
+  <text x="250" y="309" text-anchor="middle" font-size="11">Assigns available rider,</text>
+  <text x="250" y="325" text-anchor="middle" font-size="11">writes to lowdb,</text>
+  <text x="250" y="341" text-anchor="middle" font-size="11">publishes order.assigned</text>
+
+  <rect x="620" y="250" width="260" height="120" rx="8" fill="#fff0f6" stroke="#d6336c" stroke-width="2"/>
+  <text x="750" y="275" text-anchor="middle" font-size="12" font-weight="bold">④b Notification Service</text>
+  <text x="750" y="293" text-anchor="middle" font-size="11">Queue: notification_service.order_events</text>
+  <text x="750" y="309" text-anchor="middle" font-size="11">Simulates payment confirmation</text>
+  <text x="750" y="325" text-anchor="middle" font-size="11">SMS + rider-assigned SMS</text>
+  <text x="750" y="341" text-anchor="middle" font-size="11">Retries 3x, then dead-letters</text>
+
+  <line x1="640" y1="180" x2="250" y2="250" stroke="#7048e8" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="640" y1="180" x2="750" y2="250" stroke="#7048e8" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- Pattern box: Point-to-Point -->
+  <rect x="60" y="430" width="880" height="150" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2" stroke-dasharray="6,3"/>
+  <text x="500" y="455" text-anchor="middle" font-size="14" font-weight="bold" fill="#1971c2">PATTERN 2: Point-to-Point (direct synchronous REST call, service-to-service)</text>
+  <text x="500" y="472" text-anchor="middle" font-size="11" fill="#1864ab">Rider Service calls Order Service directly to keep both data stores consistent — includes conflict handling (409).</text>
+
+  <rect x="120" y="500" width="260" height="60" rx="8" fill="#fff9db" stroke="#f08c00" stroke-width="2"/>
+  <text x="250" y="525" text-anchor="middle" font-size="12" font-weight="bold">⑤ Rider Service</text>
+  <text x="250" y="542" text-anchor="middle" font-size="11">has assigned a rider</text>
+
+  <rect x="620" y="500" width="260" height="60" rx="8" fill="#e6fcf5" stroke="#0ca678" stroke-width="2"/>
+  <text x="750" y="525" text-anchor="middle" font-size="12" font-weight="bold">⑥ Order Service</text>
+  <text x="750" y="542" text-anchor="middle" font-size="11">PUT /orders/:id/status → ASSIGNED</text>
+
+  <line x1="380" y1="530" x2="620" y2="530" stroke="#1971c2" stroke-width="2" marker-end="url(#a)"/>
+  <text x="500" y="520" text-anchor="middle" font-size="10" fill="#1971c2">x-internal-service-key header</text>
+
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#333"/></marker>
+  </defs>
+</svg>

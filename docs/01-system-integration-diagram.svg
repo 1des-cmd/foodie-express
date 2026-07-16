@@ -1,0 +1,66 @@
+<svg viewBox="0 0 980 560" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif">
+  <rect width="980" height="560" fill="#ffffff"/>
+  <text x="490" y="30" text-anchor="middle" font-size="20" font-weight="bold" fill="#1a1a1a">Foodie Express — System Integration Diagram</text>
+
+  <!-- Client -->
+  <rect x="40" y="70" width="160" height="60" rx="8" fill="#e8f0fe" stroke="#3b5bdb" stroke-width="2"/>
+  <text x="120" y="95" text-anchor="middle" font-size="13" font-weight="bold">Client</text>
+  <text x="120" y="112" text-anchor="middle" font-size="11">(Postman / Frontend)</text>
+
+  <!-- Order Service -->
+  <rect x="360" y="70" width="220" height="90" rx="8" fill="#e6fcf5" stroke="#0ca678" stroke-width="2"/>
+  <text x="470" y="95" text-anchor="middle" font-size="13" font-weight="bold">Order Service</text>
+  <text x="470" y="112" text-anchor="middle" font-size="11">Express REST API</text>
+  <text x="470" y="128" text-anchor="middle" font-size="11">SQLite (SQL store)</text>
+  <text x="470" y="144" text-anchor="middle" font-size="11">Issues JWT / orders</text>
+
+  <!-- Rider Service -->
+  <rect x="360" y="260" width="220" height="90" rx="8" fill="#fff9db" stroke="#f08c00" stroke-width="2"/>
+  <text x="470" y="285" text-anchor="middle" font-size="13" font-weight="bold">Rider Dispatch Service</text>
+  <text x="470" y="302" text-anchor="middle" font-size="11">Express REST API</text>
+  <text x="470" y="318" text-anchor="middle" font-size="11">lowdb JSON (NoSQL-style)</text>
+  <text x="470" y="334" text-anchor="middle" font-size="11">Assigns riders</text>
+
+  <!-- Notification Service -->
+  <rect x="700" y="260" width="220" height="90" rx="8" fill="#fff0f6" stroke="#d6336c" stroke-width="2"/>
+  <text x="810" y="285" text-anchor="middle" font-size="13" font-weight="bold">Notification Service</text>
+  <text x="810" y="302" text-anchor="middle" font-size="11">Consumer only (no HTTP)</text>
+  <text x="810" y="318" text-anchor="middle" font-size="11">Simulated SMS + payment</text>
+  <text x="810" y="334" text-anchor="middle" font-size="11">confirmation</text>
+
+  <!-- Message Broker -->
+  <rect x="360" y="440" width="220" height="80" rx="8" fill="#f3f0ff" stroke="#7048e8" stroke-width="2"/>
+  <text x="470" y="465" text-anchor="middle" font-size="13" font-weight="bold">RabbitMQ</text>
+  <text x="470" y="482" text-anchor="middle" font-size="11">Topic exchange: food_delivery</text>
+  <text x="470" y="498" text-anchor="middle" font-size="11">Keys: order.placed / .assigned / .cancelled</text>
+
+  <!-- Client -> Order Service -->
+  <line x1="200" y1="100" x2="360" y2="105" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="270" y="90" font-size="10" fill="#333">REST/JSON + JWT</text>
+
+  <!-- Order Service -> RabbitMQ (publish) -->
+  <line x1="450" y1="160" x2="450" y2="440" stroke="#7048e8" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="220" y="300" font-size="10" fill="#7048e8">publishes order.placed / order.cancelled</text>
+
+  <!-- RabbitMQ -> Rider Service (consume) -->
+  <line x1="470" y1="440" x2="470" y2="350" stroke="#f08c00" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow2)"/>
+  <text x="490" y="410" font-size="10" fill="#f08c00">consumes</text>
+
+  <!-- RabbitMQ -> Notification Service (consume) -->
+  <line x1="580" y1="470" x2="800" y2="350" stroke="#d6336c" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow3)"/>
+  <text x="660" y="430" font-size="10" fill="#d6336c">consumes (2nd subscriber)</text>
+
+  <!-- Rider Service -> Order Service (sync-back REST) -->
+  <path d="M 470 260 C 470 210, 470 210, 470 160" stroke="#0ca678" stroke-width="2" fill="none" marker-end="url(#arrow4)"/>
+  <text x="490" y="215" font-size="10" fill="#0ca678">PUT /orders/:id/status</text>
+  <text x="490" y="228" font-size="10" fill="#0ca678">(service-to-service, sync)</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#333"/></marker>
+    <marker id="arrow2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#f08c00"/></marker>
+    <marker id="arrow3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#d6336c"/></marker>
+    <marker id="arrow4" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#0ca678"/></marker>
+  </defs>
+
+  <text x="40" y="545" font-size="11" fill="#555">Solid arrows = synchronous REST/JSON calls. Dashed arrows = asynchronous message consumption via RabbitMQ.</text>
+</svg>

@@ -1,0 +1,20 @@
+{
+  "name": "rider-service",
+  "version": "1.0.0",
+  "description": "Foodie Express - Rider Dispatch Service (NoSQL-style store, RabbitMQ consumer+producer)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.4",
+    "axios": "^1.7.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "lowdb": "^1.0.0",
+    "uuid": "^9.0.1"
+  }
+}
